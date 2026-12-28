@@ -66,7 +66,7 @@ VENUE_MAP="$COMMON_LAW/paper-style/venue-map.md"
 PAGE_LIMIT="unknown"
 if [[ -f "$VENUE_MAP" ]]; then
     # Extract page limit from the venue-map markdown table
-    PAGE_LIMIT=$(grep "\`$VENUE\`" "$VENUE_MAP" | head -1 | awk -F'|' '{gsub(/^[ \t]+|[ \t]+$/, "", $5); print $5}' || true)
+    PAGE_LIMIT=$(grep "\`$VENUE\`" "$VENUE_MAP" | head -1 | awk -F'|' '{gsub(/^[ \t]+|[ \t]+$/, "", $6); print $6}' || true)
     if [[ -z "$PAGE_LIMIT" ]]; then
         PAGE_LIMIT="unknown"
     fi
@@ -74,7 +74,7 @@ fi
 
 ANON_MODE="yes"
 if [[ -f "$VENUE_MAP" ]]; then
-    ANON_CHECK=$(grep "\`$VENUE\`" "$VENUE_MAP" | head -1 | awk -F'|' '{gsub(/^[ \t]+|[ \t]+$/, "", $6); print $6}')
+    ANON_CHECK=$(grep "\`$VENUE\`" "$VENUE_MAP" | head -1 | awk -F'|' '{gsub(/^[ \t]+|[ \t]+$/, "", $7); print $7}')
     if [[ "$ANON_CHECK" == "no" ]]; then
         ANON_MODE="no"
     fi
