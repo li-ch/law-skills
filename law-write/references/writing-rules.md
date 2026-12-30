@@ -226,3 +226,32 @@ law-verify check 8 enforces this mechanically over joined lines.
 **28 — Paragraph depth.** A paragraph is never a single sentence: expand with mechanism, merge, or delete.
 
 **29 — Evidence-scoped claims.** Extraordinary claims require inline evidence or explicit scope: "we could not reproduce any published cross-fabric comparison from its stated inputs (we examined five)" — never "nothing reproduces". This refines rule 5: weak hedging verbs remain forbidden; scoping strong claims to the evidence is required.
+
+---
+
+## Rules 30-34 (prose structure and clarity)
+
+### 30. No inline lists of heavy concepts
+Never pack a list of three or more multi-word technical phrases into a single sentence. Instead, use a **Frame → Motivate → Unpack** structure: introduce the organizing principle in one sentence, explain why those items matter, and give each item its own dedicated sentence ("First, ... Second, ... Finally, ...").
+- Bad: "Our stack introduces coordinate-based transit-VRF policy routing, PCIe parity-paired single-port accelerator bonding, and hop-increment virtual-lane deadlock avoidance."
+- Good: "Our stack solves three operational barriers across forwarding, host attachment, and recovery. First, coordinate-based transit-VRF policy routing maps paths onto commodity Ethernet tables. Second, parity-paired host links support single-port accelerators. Finally, hop-increment virtual lanes prevent routing deadlocks during detours."
+
+### 31. Justify every choice before unpacking it
+Whenever you introduce a set of axes, a taxonomy, or a design decision, explicitly state *why* those specific dimensions matter and *why* they are sufficient (anticipating a skeptical reviewer reading word by word). Never assert a list without motivation.
+- Bad: "We evaluate the fabric along three axes: latency, throughput, and cost."
+- Good: "Production adoption requires proving that the fabric improves serving latency, preserves training throughput, and lowers capital cost; these three axes jointly determine whether operators can replace Clos without regressing any workload."
+
+### 32. Do not mix abstraction levels
+Keep high-level overview and thesis sentences strictly conceptual. Do not bolt experimental or implementation details (such as model sizes, layer counts, hardware names, or exact parameters) onto framing sentences. Defer those specs to the methodology or evaluation section.
+- Bad: "Spine-free topologies improve disaggregated LLM serving on 1,024-GPU clusters running 671B-parameter MoE models with 61 layers and 256 routed experts."
+- Good: "Spine-free topologies improve disaggregated LLM serving by eliminating spine-layer congestion along bursty KV-transfer paths." (Defer cluster scale and model specs to Evaluation.)
+
+### 33. Prevent noun stacking and long sentences
+Limit nouns to at most two adjectival modifiers. Split any sentence that exceeds ~30 words or chains more than two clauses. Prefer active verbs over nominalized noun phrases.
+- Bad: "The production multi-tenant disaggregated prefill-decode KV-cache transfer tail-latency degradation stems from spine-layer ECMP hash-collision-induced PFC pause propagation."
+- Good: "Tail latency spikes during multi-tenant KV transfers because ECMP hash collisions at the spine trigger PFC pauses."
+
+### 34. Avoid mechanical triads and filler
+Do not default to groups of three unless three is genuinely the right number. Cut any detail or qualifier that does not directly advance the main claim of the current paragraph.
+- Bad: "Our design is fast, scalable, and practical, offering operators a clean, robust, and flexible deployment path."
+- Good: "Our design cuts switch cost by one-third while lowering P99 serving latency by 40.6%."

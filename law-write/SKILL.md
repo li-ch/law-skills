@@ -43,6 +43,11 @@ Core rules (see `references/writing-rules.md` for full details with examples):
 27. Sentence-level coherence: every pair of adjacent sentences must connect — transition, elaboration, contrast, or consequence. Never change subject abruptly between neighboring sentences; rebuild the paragraph's spine so one idea develops in sequence
 28. No one-sentence paragraphs, ever — expand with reasoning, merge with a neighbor, or cut entirely
 29. Scope extraordinary claims: sweeping universals ("nothing reproduces", "no tool survives X") require inline evidence or an explicit scope ("in the systems we examined"); rule 5 forbids weak hedging verbs, never evidence-scoping of strong claims
+30. No inline lists of heavy concepts: never pack a list of three or more multi-word technical phrases into a single sentence. Use a Frame -> Motivate -> Unpack structure: introduce the organizing principle in one sentence, then give each item its own dedicated sentence ("First, ... Second, ... Finally, ...").
+31. Justify every choice before unpacking it: whenever you introduce a set of axes, a taxonomy, or a design decision, explicitly state *why* those specific dimensions matter and *why* they are sufficient (anticipating a skeptical reviewer reading word by word). Never assert a list without motivation.
+32. Do not mix abstraction levels: keep high-level overview and thesis sentences strictly conceptual. Do not bolt experimental or implementation details (such as model sizes, layer counts, hardware names, or exact parameters) onto framing sentences; defer those specs to the methodology or evaluation section.
+33. Prevent noun stacking and long sentences: limit nouns to at most two adjectival modifiers. Split any sentence that exceeds ~30 words or chains more than two clauses. Prefer active verbs over nominalized noun phrases.
+34. Avoid mechanical triads and filler: do not default to groups of three unless three is genuinely the right number. Cut any detail or qualifier that does not directly advance the main claim of the current paragraph.
 
 Section discipline:
 
