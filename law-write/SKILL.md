@@ -1,15 +1,25 @@
 ---
 name: law-write
-description: Write or edit academic paper sections in LaTeX following Li's 23 writing rules for computer networking papers. Use when the user asks to write a section, edit text, improve the introduction, or draft content for their paper. After writing, invoke the humanizer skill to remove AI-generated writing artifacts.
+description: Write or edit academic paper sections in LaTeX following Li's writing rules for computer networking papers. Use when the user asks to write a section, edit text, improve the introduction, or draft content for their paper. After writing, invoke the humanizer skill to remove AI-generated writing artifacts.
 ---
 
 # LAW Write
 
-Write or edit LaTeX paper sections following Li's Academic Writing conventions. Every output must conform to the 26 writing rules defined in `references/writing-rules.md`.
+Write or edit LaTeX paper sections following Li's Academic Writing conventions. Every output must conform to the writing rules defined in `references/writing-rules.md`.
 
-For the owner' + chr(39) + 's inline % comments in tex sources, run the law-issues
-cycle (capture verbatim into the paper' + chr(39) + 's ISSUES.md, fix, describe,
+For the owner's inline `%` comments in tex sources, run the `law-issues`
+cycle (capture verbatim into the paper's `ISSUES.md`, fix, describe,
 generalize, verify, commit); do not process them inline here.
+
+## Pre-Write Gate (mandatory check before saving EVERY `.tex` edit)
+
+Before calling any file-edit tool, audit every added or modified sentence against these five hard gates:
+
+1. **Subject audit (Rules 1, 22, 25)**: Check the grammatical subject of every new or edited sentence. If it describes what *we* built, measured, proved, or recommend, the subject MUST be `we`/`our` — never a gerund/participle opener (`"Confirming ..., dropping ..."`, `"Evaluating ... shows"`) or a bystander artifact (`"Table X shows"`, `"Figure Y confirms"`, `"Theorem Z yields"`).
+2. **No long dashes (`---` or `--`)** in prose (compound-word hyphens are fine).
+3. **No `\textbf{}` mid-paragraph** (only `\noindent\textbf{Label.}` run-in heads).
+4. **No `"X, not Y"` / `"not X but Y"` / rhetorical `"rather than"`** contrastive appositions.
+5. **Zero undefined symbols or jargon** in Abstract and Introduction.
 
 ## Before writing
 

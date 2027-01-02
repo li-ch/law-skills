@@ -72,8 +72,8 @@ BOLD_ISSUES=0
 for f in $TEX_FILES; do
     grep -n '\\textbf{' "$f" 2>/dev/null | while IFS=: read -r lnum line; do
         [ -z "$lnum" ] && continue
-        # Skip \noindent\textbf headings
-        echo "$line" | grep -qE '^\s*\\noindent\s*\\textbf\{' && continue
+        # Skip \noindent\textbf headings (including inside \item)
+        echo "$line" | grep -qE '^\s*(\\item\s+)?\\noindent\s*\\textbf\{' && continue
         
         # Extract all \textbf{...} content using grep
         echo "$line" | grep -o '\\textbf{[^}]*}' 2>/dev/null | while read -r bold; do
@@ -201,6 +201,72 @@ PYEOF2
 done
 if [ "$OPENERS_ISSUES" -eq 0 ]; then
     check_pass "No number or A/An openers in titles or sentences"
+fi
+
+# Check 9: Proactive first-person engineering voice & subject lint (rules 1, 22, 25)
+echo "--- Check 9: Proactive voice & subject lint ---"
+VOICE_ISSUES=0
+for f in $TEX_FILES; do
+    VOICE_OUT=$(/usr/bin/python3 - "$f" << 'PYEOF3'
+import re, sys
+
+gerunds = (
+    r"Confirming|Evaluating|Comparing|Measuring|Validating|Testing|Proving|Showing|"
+    r"Demonstrating|Analyzing|Examining|Inspecting|Profiling|Benchmarking|Deploying|"
+    r"Running|Applying|Using|Dropping|Enabling|Combining|Extending|Following|Leveraging|"
+    r"Exploiting|Building|Designing|Implementing|Verifying|Quantifying|Capturing|Isolating"
+)
+bystander_verbs = (
+    r"shows|show|confirms|confirm|demonstrates|demonstrate|reveals|reveal|illustrates|"
+    r"illustrate|proves|prove|validates|validate|reports|report|presents|present|"
+    r"summarizes|summarize|compares|compare|establishes|establish|captures|capture|"
+    r"isolates|isolate|quantifies|quantify|measures|measure"
+)
+
+pat_gerund = re.compile(rf"(?:^|[.!?]\s+)(?:{gerunds})\b[^.\n]{{0,140}},")
+pat_bystander = re.compile(
+    rf"(?:^|[.!?]\s+)(?:\\cref\{{(?:tab|fig|sec|thm|prop|cor|alg):[^}}]+\}}|"
+    rf"(?:Table|Figure|Section|Theorem|Proposition|Corollary|Algorithm)~\ref\{{[^}}]+\}}|"
+    rf"The\s+(?:table|figure|section|paper|evaluation|benchmark|experiment|prototype|model))\s+"
+    rf"(?:{bystander_verbs})\b"
+)
+
+in_skip_env = False
+with open(sys.argv[1], encoding="utf-8") as fh:
+    for lineno, raw in enumerate(fh, 1):
+        s = raw.strip()
+        if not s or s.startswith("%"):
+            continue
+        if re.search(r"\\begin\{(?:tabular|table|figure|algorithm|equation|align|lstlisting|verbatim)\*?\}", s):
+            in_skip_env = True
+            continue
+        if re.search(r"\\end\{(?:tabular|table|figure|algorithm|equation|align|lstlisting|verbatim)\*?\}", s):
+            in_skip_env = False
+            continue
+        if in_skip_env:
+            continue
+        if s.startswith(("\\section", "\\subsection", "\\subsubsection", "\\caption", "\\label", "\\item")):
+            continue
+        line = re.sub(r"(?<!\\)%.*$", "", s)
+        m1 = pat_gerund.search(line)
+        if m1:
+            print(f"{lineno}: gerund-fronted opener: {m1.group(0).strip()[:90]}")
+            continue
+        m2 = pat_bystander.search(line)
+        if m2:
+            print(f"{lineno}: bystander artifact subject: {m2.group(0).strip()[:90]}")
+PYEOF3
+)
+    if [ -n "$VOICE_OUT" ]; then
+        while IFS= read -r vline; do
+            [ -z "$vline" ] && continue
+            VOICE_ISSUES=$((VOICE_ISSUES + 1))
+            check_fail "$f:$vline (use proactive first-person 'We ...' subject per rules 1, 22, 25)"
+        done <<< "$VOICE_OUT"
+    fi
+done
+if [ "$VOICE_ISSUES" -eq 0 ]; then
+    check_pass "No gerund-fronted openers or bystander artifact subjects found"
 fi
 
 echo ""
